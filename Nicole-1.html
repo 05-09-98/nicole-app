@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0d0118"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>✦ Nicole — Santé & Cycle</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  :root{
+    --bg:#0d0118;--bg2:#10001f;--bg3:#050510;
+    --card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.07);
+    --text:white;--muted:rgba(255,255,255,0.4);--faint:rgba(255,255,255,0.15);
+    --pink:#ff4d6d;--purple:#7b61ff;--gold:#f59e0b;--cyan:#06b6d4;
+    --green:#6ee7b7;--rose:#ff8fa3;
+    --phase-bg:var(--purple);--phase-glow:rgba(123,97,255,0.28);--phase-text:#a78bfa;
+  }
+  html,body{height:100%;overflow:hidden;background:var(--bg);}
+  body{font-family:'DM Sans',sans-serif;color:var(--text);display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;}
+  h1,h2,h3{font-family:'Playfair Display',serif;}
+
+  /* AMBIENT */
+  #ambient{position:fixed;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,var(--phase-glow) 0%,transparent 70%);pointer-events:none;transition:background 1s ease;z-index:0;}
+
+  /* HEADER */
+  #header{padding:16px 18px 8px;display:flex;justify-content:space-between;align-items:center;z-index:10;position:relative;}
+  #appname{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#fff 30%,var(--phase-text));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  #appsub{font-size:8px;color:rgba(255,255,255,0.22);letter-spacing:1.5px;margin-top:2px;}
+  #header-right{display:flex;gap:7px;align-items:center;}
+  #cycle-badge{padding:4px 9px;border-radius:14px;font-size:10px;font-weight:bold;border:1px solid;display:none;}
+  #lang-btn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.65);border-radius:14px;padding:4px 9px;cursor:pointer;font-size:9px;font-family:'DM Sans',sans-serif;}
+
+  /* CONTENT */
+  #content{flex:1;overflow-y:auto;padding:8px 15px 105px;position:relative;z-index:1;}
+  #content::-webkit-scrollbar{display:none;}
+
+  /* BOTTOM NAV */
+  #nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(8,0,20,0.97);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.06);display:flex;padding:7px 0 16px;z-index:100;}
+  .nav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(255,255,255,0.2);transition:color 0.2s;padding:0;}
+  .nav-btn.active{color:var(--phase-text);}
+  .nav-icon{font-size:16px;transition:all 0.2s;}
+  .nav-btn.active .nav-icon{transform:scale(1.15);}
+  .nav-label{font-size:7.5px;font-weight:400;letter-spacing:0.3px;}
+  .nav-btn.active .nav-label{font-weight:700;}
+  .nav-dot{width:14px;height:2px;border-radius:2px;background:var(--phase-bg);display:none;}
+  .nav-btn.active .nav-dot{display:block;}
+
+  /* CARDS */
+  .card{background:var(--card);border-radius:20px;border:1px solid var(--border);padding:16px;margin-bottom:12px;}
+  .sec-title{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;font-weight:500;}
+
+  /* PILLS */
+  .pill{padding:7px 13px;border-radius:30px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;font-weight:400;display:inline-block;margin:3px;}
+  .pill.active{border:none;color:white;font-weight:700;}
+  .pill-pink.active{background:linear-gradient(135deg,#ff4d6d,#e05a7a);}
+  .pill-purple.active{background:linear-gradient(135deg,#7b61ff,#c084fc);}
+  .pill-cyan.active{background:linear-gradient(135deg,#06b6d4,#67e8f9);}
+  .pill-gold.active{background:linear-gradient(135deg,#f59e0b,#fbbf24);}
+
+  /* TOGGLE */
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+  .toggle-label{font-size:13px;color:rgba(255,255,255,0.7);}
+  .toggle-track{width:44px;height:24px;border-radius:12px;cursor:pointer;position:relative;background:rgba(255,255,255,0.1);transition:all 0.3s;flex-shrink:0;}
+  .toggle-track.on{background:linear-gradient(135deg,#ff4d6d,#c084fc);}
+  .toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:left 0.3s;}
+  .toggle-track.on .toggle-thumb{left:23px;}
+
+  /* INPUTS */
+  .input-field{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:white;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+  .input-field::placeholder{color:rgba(255,255,255,0.25);}
+  textarea.input-field{resize:none;min-height:70px;}
+  input[type=date].input-field::-webkit-calendar-picker-indicator{filter:invert(1);opacity:0.5;}
+
+  /* RANGE */
+  .range-wrap{margin-bottom:4px;}
+  input[type=range]{width:100%;height:4px;border-radius:4px;outline:none;-webkit-appearance:none;background:rgba(255,255,255,0.1);}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 0 6px rgba(0,0,0,0.4);}
+  .range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;}
+
+  /* BUTTONS */
+  .btn{width:100%;padding:15px;border-radius:16px;border:none;color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:'Playfair Display',serif;letter-spacing:0.5px;transition:all 0.3s;margin-bottom:0;}
+  .btn-pink{background:linear-gradient(135deg,#ff4d6d,#e05a7a);box-shadow:0 0 18px rgba(255,77,109,0.3);}
+  .btn-purple{background:linear-gradient(135deg,#7b61ff,#c084fc);box-shadow:0 0 18px rgba(123,97,255,0.3);}
+  .btn-green{background:linear-gradient(135deg,#6ee7b7,#34d399);box-shadow:0 0 18px rgba(110,231,183,0.3);}
+  .btn-rose{background:linear-gradient(135deg,#e05a7a,#c084fc);}
+  .btn-ghost{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:white;}
+  .btn-small{padding:8px 16px;width:auto;font-size:12px;border-radius:12px;}
+
+  /* ALERT */
+  .alert{padding:10px 14px;border-radius:12px;margin-bottom:6px;font-size:12px;}
+  .alert-red{background:rgba(255,77,77,0.15);border:1px solid rgba(255,77,77,0.4);color:#ff8fa3;}
+  .alert-orange{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;}
+  .alert-green{background:rgba(110,231,183,0.07);border:1px solid rgba(110,231,183,0.2);color:#6ee7b7;}
+
+  /* TAG INPUT */
+  .tag-wrap{display:flex;gap:8px;margin-bottom:8px;}
+  .tag-input{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+  .tag-add{background:linear-gradient(135deg,#ff4d6d,#e05a7a);border:none;border-radius:10px;color:white;padding:9px 14px;cursor:pointer;font-size:16px;}
+  .tags-list{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag-item{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.07);border-radius:20px;padding:5px 10px;font-size:12px;color:rgba(255,255,255,0.8);}
+  .tag-remove{cursor:pointer;color:rgba(255,255,255,0.4);font-size:14px;line-height:1;}
+
+  /* MOON RING SVG */
+  #moon-ring{filter:drop-shadow(0 0 12px var(--phase-glow));}
+  #ring-progress{transition:stroke-dashoffset 1s ease;}
+
+  /* PROGRESS BAR */
+  .progress-bar{background:rgba(255,255,255,0.06);border-radius:10px;height:5px;margin-bottom:18px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#ff4d6d,#c084fc);border-radius:10px;transition:width 0.4s ease;}
+
+  /* TABS */
+  .tab-section{display:none;}
+  .tab-section.active{display:block;}
+
+  /* SUB TABS */
+  .sub-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+
+  /* FERTILITY GRID */
+  .fertility-grid{display:flex;gap:3px;flex-wrap:wrap;}
+  .fday{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold;cursor:default;}
+
+  /* PREDICTIONS */
+  .pred-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+  .pred-row:last-child{border-bottom:none;}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .stat-card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:12px;text-align:center;}
+  .stat-label{font-size:9px;color:var(--muted);margin-bottom:4px;}
+  .stat-val{font-size:22px;font-weight:bold;font-family:'Playfair Display',serif;}
+
+  /* Q OPTIONS */
+  .q-option{padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.8);font-size:13px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:all 0.15s;width:100%;margin-bottom:8px;display:block;}
+  .q-option:hover{background:rgba(255,255,255,0.08);}
+  .q-option.selected{background:linear-gradient(135deg,rgba(255,77,109,0.3),rgba(192,132,252,0.3));border-color:rgba(255,77,109,0.5);}
+
+  /* MOOD */
+  .mood-row{display:flex;justify-content:space-around;padding:4px 0;}
+  .mood-emoji{font-size:22px;cursor:pointer;transition:all 0.2s;filter:grayscale(60%);}
+  .mood-emoji.active{font-size:30px;filter:none;transform:scale(1.1);}
+
+  /* FERTILE LEGEND */
+  .fertile-legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;font-size:10px;}
+
+  /* BLOOD COMPAT */
+  .compat-box{margin-top:10px;padding:8px 12px;background:rgba(123,97,255,0.1);border-radius:10px;font-size:11px;color:#a78bfa;}
+
+  /* CANCER LOG */
+  .log-header{font-size:12px;color:#ffb6c1;margin-bottom:14px;font-weight:bold;}
+
+  /* EMPTY STATE */
+  .empty-state{text-align:center;padding:32px;}
+  .empty-icon{font-size:36px;margin-bottom:12px;}
+  .empty-text{font-size:13px;color:var(--muted);line-height:1.7;}
+
+  /* BMI BOX */
+  .bmi-box{padding:10px 12px;background:rgba(6,182,212,0.08);border-radius:10px;font-size:12px;margin-top:8px;}
+  .bmi-val{color:#67e8f9;font-weight:bold;font-size:18px;}
+
+  /* PHASE CARD */
+  .phase-main{display:flex;align-items:center;gap:14px;}
+
+  .period-banner{background:rgba(255,77,109,0.07);border:1px solid rgba(255,77,109,0.2);}
+  .period-banner-title{font-size:12px;color:#ff8fa3;margin-bottom:6px;font-weight:bold;}
+  .period-banner-text{font-size:11px;color:var(--muted);margin-bottom:10px;}
+
+  input[type=number]{-moz-appearance:textfield;}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+</style>
+</head>
+<body>
+
+<div id="ambient"></div>
+
+<!-- HEADER -->
+<div id="header">
+  <div>
+    <div id="appname">✦ Nicole</div>
+    <div id="appsub">SANTÉ &amp; CYCLE COMPLET</div>
+  </div>
+  <div id="header-right">
+    <div id="cycle-badge"></div>
+    <button id="lang-btn" onclick="toggleLang()">EN</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- HOME -->
+  <div id="tab-home" class="tab-section active">
+    <div style="margin-bottom:16px">
+      <div id="greeting" style="font-size:12px;color:var(--muted);letter-spacing:1px"></div>
+      <div style="font-size:20px;font-weight:bold;margin-top:2px;font-family:'Playfair Display',serif">✦ Nicole <span id="phase-label-sm" style="font-size:13px"></span></div>
+    </div>
+    <div class="card" id="main-card" style="display:flex;align-items:center;gap:14px;">
+      <svg id="moon-ring" width="156" height="156">
+        <circle cx="78" cy="78" r="62" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+        <circle id="ring-progress" cx="78" cy="78" r="62" fill="none" stroke="#7b61ff" stroke-width="8"
+          stroke-dasharray="389.6" stroke-dashoffset="389.6" stroke-linecap="round" transform="rotate(-90 78 78)"/>
+        <text x="78" y="70" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">jour</text>
+        <text id="ring-day" x="78" y="91" text-anchor="middle" fill="white" font-size="28" font-weight="bold" font-family="Playfair Display">?</text>
+        <text id="ring-total" x="78" y="103" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9" font-family="DM Sans">/ 28</text>
+      </svg>
+      <div style="flex:1">
+        <div id="phase-name" style="font-size:12px;font-weight:bold;margin-bottom:4px;color:var(--phase-text)">—</div>
+        <div id="phase-desc" style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5"></div>
+        <div id="next-label" style="font-size:10px;color:var(--muted);margin-bottom:2px"></div>
+        <div id="days-until" style="font-size:26px;font-weight:bold;font-family:'Playfair Display',serif">—</div>
+        <div id="fertile-badge" style="display:none;margin-top:8px;font-size:11px;color:#fbbf24;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:4px 10px;display:inline-block">🌟 <span id="fertile-text"></span></div>
+      </div>
+    </div>
+    <button id="log-btn" class="btn btn-pink" style="margin-bottom:12px" onclick="logPeriod()">▶ <span id="log-btn-text">Marquer le début des règles</span></button>
+    <div id="period-banner" class="card period-banner" style="display:none">
+      <div class="period-banner-title">🩺 <span id="banner-title">Bilan médical disponible</span></div>
+      <div class="period-banner-text" id="banner-text">Tu es en règles. Réponds au bilan quotidien.</div>
+      <button class="btn btn-pink btn-small" onclick="goTab('questionnaire')">→ <span id="banner-btn">Commencer le bilan</span></button>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="pred-title">PRÉDICTIONS 3 MOIS</div>
+      <div id="predictions"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label" id="stat1-label">Cycle moyen</div><div class="stat-val" id="stat1-val">28<span style="font-size:10px;color:var(--muted)">j</span></div></div>
+      <div class="stat-card"><div class="stat-label" id="stat2-label">Cycles suivis</div><div class="stat-val" id="stat2-val">0</div></div>
+      <div class="stat-card"><div class="stat-label" id="stat3-label">Durée règles</div><div class="stat-val" id="stat3-val">5<span style="font-size:10px;color:var(--muted)">j</span></div></div>
+    </div>
+  </div>
+
+  <!-- SYMPTOMS -->
+  <div id="tab-symptoms" class="tab-section">
+    <div style="font-size:17px;font-weight:bold;margin-bottom:4px;font-family:'Playfair Display',serif" id="sym-title">Symptômes du jour</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px" id="sym-sub">Sélectionne tout ce que tu ressens</div>
+    <div class="sub-tabs" id="sym-cats"></div>
+    <div id="sym-pills" style="display:flex;flex-wrap:wrap;gap:0;margin-bottom:14px"></div>
+    <div class="card">
+      <div class="sec-title" id="flow-label">FLUX MENSTRUEL</div>
+      <div id="flow-pills"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px"><span id="pain-label">Douleur</span> — <span id="pain-val" style="color:var(--pink);font-weight:bold">5</span>/10</div>
+      <input type="range" min="0" max="10" value="5" id="pain-range" oninput="document.getElementById('pain-val').textContent=this.value" style="accent-color:var(--pink)">
+      <div style="font-size:11px;color:var(--muted);margin-top:12px;margin-bottom:8px"><span id="energy-label">Énergie</span> — <span id="energy-val" style="color:var(--gold);font-weight:bold">5</span>/10</div>
+      <input type="range" min="0" max="10" value="5" id="energy-range" oninput="document.getElementById('energy-val').textContent=this.value" style="accent-color:var(--gold)">
+    </div>
+    <div class="card">
+      <div class="sec-title" id="mood-label">HUMEUR</div>
+      <div class="mood-row" id="mood-emojis"></div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:20px">🌡</span>
+      <div style="flex:1">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px" id="temp-label">Température basale (°C)</div>
+        <input type="number" step="0.1" min="35" max="39" placeholder="36.5" id="temp-input" style="background:none;border:none;color:white;font-size:20px;font-weight:bold;width:100%;font-family:'Playfair Display',serif;outline:none">
+      </div>
+    </div>
+    <textarea class="input-field" id="sym-notes" style="margin-bottom:12px;margin-top:0" placeholder="Notes libres..."></textarea>
+    <button class="btn btn-purple" id="sym-save-btn" onclick="saveSymptoms()">Enregistrer le journal</button>
+  </div>
+
+  <!-- QUESTIONNAIRE -->
+  <div id="tab-questionnaire" class="tab-section">
+    <div id="q-locked" class="empty-state" style="display:none">
+      <div class="empty-icon">🩺</div>
+      <div style="font-size:15px;font-weight:bold;margin-bottom:8px;font-family:'Playfair Display',serif" id="q-locked-title">Bilan médical des règles</div>
+      <div class="empty-text" id="q-locked-text">Ce bilan est disponible uniquement pendant tes règles.</div>
+    </div>
+    <div id="q-active" style="display:none">
+      <div style="margin-bottom:14px">
+        <div style="font-size:17px;font-weight:bold;font-family:'Playfair Display',serif">🩺 <span id="q-main-title">Bilan médical</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px" id="q-progress-text">Question 1 sur 17</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="q-progress-bar" style="width:0%"></div></div>
+      <div class="card" style="min-height:200px" id="q-card">
+        <div style="font-size:15px;font-weight:bold;line-height:1.5;margin-bottom:18px;font-family:'Playfair Display',serif" id="q-question"></div>
+        <div id="q-options"></div>
+      </div>
+      <button id="q-back-btn" class="btn btn-ghost" style="margin-top:4px;padding:8px;font-size:12px" onclick="qBack()">← <span id="q-back-text">Précédent</span></button>
+    </div>
+    <div id="q-done" style="display:none">
+      <div id="q-alerts"></div>
+      <div class="card alert-green" id="q-complete-card">
+        <div style="font-size:14px;font-weight:bold;color:#6ee7b7;margin-bottom:8px" id="q-complete-title">✓ Bilan complété !</div>
+        <div style="font-size:12px;color:var(--muted)" id="q-complete-sub"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title" id="q-summary-title">RÉSUMÉ DU BILAN</div>
+        <div id="q-summary"></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:4px" onclick="qRestart()" id="q-restart-btn">↺ Recommencer le bilan</button>
+    </div>
+  </div>
+
+  <!-- HEALTH -->
+  <div id="tab-health" class="tab-section">
+    <div style="font-size:17px;font-weight:bold;margin-bottom:14px;font-family:'Playfair Display',serif">❤️ <span id="health-title">Mon Profil Santé</span></div>
+    <div class="card">
+      <div class="sec-title" id="personal-title">INFORMATIONS PERSONNELLES</div>
+      <div style="margin-bottom:12px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="name-label">Prénom</div><input class="input-field" id="my-name" placeholder="Nicole..."></div>
+      <div style="margin-bottom:12px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="age-label">Âge</div><input class="input-field" type="number" id="my-age" placeholder="25"></div>
+      <div style="margin-bottom:12px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="weight-label">Poids (kg)</div><input class="input-field" type="number" id="my-weight" placeholder="60" oninput="calcBMI()"></div>
+      <div style="margin-bottom:12px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="height-label">Taille (cm)</div><input class="input-field" type="number" id="my-height" placeholder="165" oninput="calcBMI()"></div>
+      <div id="bmi-box" style="display:none" class="bmi-box"><span class="bmi-val" id="bmi-val"></span><span style="color:var(--muted);margin-left:8px" id="bmi-status"></span></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="blood-title">GROUPE SANGUIN</div>
+      <div id="my-blood-pills"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="disease-title">MALADIES / CONDITIONS</div>
+      <div class="tag-wrap"><input class="tag-input" id="my-disease-in" placeholder="Ex: Endométriose, SOPK..."><button class="tag-add" onclick="addTag('my-disease-in','my-diseases','myDiseases')">+</button></div>
+      <div class="tags-list" id="my-diseases"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="meds-title">MÉDICAMENTS EN COURS</div>
+      <div class="tag-wrap"><input class="tag-input" id="my-med-in" placeholder="Ex: Ibuprofène..."><button class="tag-add" style="background:linear-gradient(135deg,#7b61ff,#c084fc)" onclick="addTag('my-med-in','my-meds','myMeds')">+</button></div>
+      <div class="tags-list" id="my-meds"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="allerg-title">ALLERGIES</div>
+      <div class="tag-wrap"><input class="tag-input" id="my-allerg-in" placeholder="Ex: Pénicilline..."><button class="tag-add" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)" onclick="addTag('my-allerg-in','my-allergs','myAllergs')">+</button></div>
+      <div class="tags-list" id="my-allergs"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="contra-title">CONTRACEPTION</div>
+      <div id="contra-pills"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="gyno-title">INFOS GYNÉCOLOGIQUES</div>
+      <div style="margin-bottom:12px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="gyno-label">Dernier rendez-vous gynéco</div><input class="input-field" type="date" id="my-gyno"></div>
+      <div><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="preg-label">Nombre de grossesses</div><input class="input-field" type="number" id="my-preg" value="0"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="lifestyle-title">MODE DE VIE</div>
+      <div class="toggle-row"><span class="toggle-label">🚬 <span id="smoke-label">Tabagisme</span></span><div class="toggle-track" id="smoke-toggle" onclick="toggleIt('smoke-toggle')"><div class="toggle-thumb"></div></div></div>
+      <div class="toggle-row"><span class="toggle-label">🍷 <span id="alcohol-label">Alcool</span></span><div class="toggle-track" id="alcohol-toggle" onclick="toggleIt('alcohol-toggle')"><div class="toggle-thumb"></div></div></div>
+    </div>
+    <button class="btn btn-pink" id="profile-save-btn" onclick="saveProfile()" style="margin-top:4px">Sauvegarder le profil</button>
+  </div>
+
+  <!-- PARTNER -->
+  <div id="tab-partner" class="tab-section">
+    <div style="font-size:17px;font-weight:bold;margin-bottom:6px;font-family:'Playfair Display',serif">👫 <span id="partner-title">Profil Partenaire</span></div>
+    <div class="card" style="background:rgba(123,97,255,0.07);border:1px solid rgba(123,97,255,0.18)">
+      <div style="font-size:12px;color:var(--muted);line-height:1.6" id="partner-info-text">Les informations de santé de ton partenaire sont importantes pour la compatibilité sanguine, les maladies héréditaires et le suivi de fertilité.</div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="part-personal-title">INFORMATIONS PERSONNELLES</div>
+      <div style="margin-bottom:12px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="part-name-label">Prénom</div><input class="input-field" id="part-name" placeholder="Prénom..."></div>
+      <div><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="part-age-label">Âge</div><input class="input-field" type="number" id="part-age" placeholder="28"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="part-blood-title">GROUPE SANGUIN</div>
+      <div id="part-blood-pills"></div>
+      <div class="compat-box" id="compat-box" style="display:none"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="part-disease-title">MALADIES / CONDITIONS</div>
+      <div class="tag-wrap"><input class="tag-input" id="part-disease-in" placeholder="Ex: Diabète..."><button class="tag-add" style="background:linear-gradient(135deg,#7b61ff,#c084fc)" onclick="addTag('part-disease-in','part-diseases','partDiseases')">+</button></div>
+      <div class="tags-list" id="part-diseases"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="part-meds-title">MÉDICAMENTS</div>
+      <div class="tag-wrap"><input class="tag-input" id="part-med-in" placeholder="Ex: Metformine..."><button class="tag-add" style="background:linear-gradient(135deg,#06b6d4,#67e8f9)" onclick="addTag('part-med-in','part-meds','partMeds')">+</button></div>
+      <div class="tags-list" id="part-meds"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="part-allerg-title">ALLERGIES</div>
+      <div class="tag-wrap"><input class="tag-input" id="part-allerg-in" placeholder="Ex: Aspirine..."><button class="tag-add" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)" onclick="addTag('part-allerg-in','part-allergs','partAllergs')">+</button></div>
+      <div class="tags-list" id="part-allergs"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" id="part-lifestyle-title">MODE DE VIE</div>
+      <div class="toggle-row"><span class="toggle-label">🚬 <span id="part-smoke-label">Tabagisme</span></span><div class="toggle-track" id="part-smoke-toggle" onclick="toggleIt('part-smoke-toggle')"><div class="toggle-thumb"></div></div></div>
+      <div class="toggle-row"><span class="toggle-label">🍷 <span id="part-alcohol-label">Alcool</span></span><div class="toggle-track" id="part-alcohol-toggle" onclick="toggleIt('part-alcohol-toggle')"><div class="toggle-thumb"></div></div></div>
+    </div>
+    <button class="btn btn-purple" id="partner-save-btn" onclick="savePartner()" style="margin-top:4px">Sauvegarder</button>
+  </div>
+
+  <!-- CANCER -->
+  <div id="tab-cancer" class="tab-section">
+    <div style="font-size:17px;font-weight:bold;margin-bottom:4px;font-family:'Playfair Display',serif">🎗️ <span id="cancer-title">Suivi Cancer</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px" id="cancer-sub">Un espace dédié, confidentiel et bienveillant.</div>
+    <div class="card" style="background:rgba(255,182,193,0.05);border:1px solid rgba(255,182,193,0.13)">
+      <div class="toggle-row"><span class="toggle-label">🎗️ <span id="cancer-toggle-label">Activer le suivi cancer</span></span><div class="toggle-track" id="cancer-toggle" onclick="toggleCancer()"><div class="toggle-thumb"></div></div></div>
+    </div>
+    <div id="cancer-empty" class="empty-state">
+      <div class="empty-icon">🎗️</div>
+      <div class="empty-text" id="cancer-empty-text">Active le suivi pour accéder à un espace dédié : type, stade, traitements, équipe médicale et journal quotidien des effets secondaires.</div>
+    </div>
+    <div id="cancer-content" style="display:none">
+      <div class="sub-tabs">
+        <div class="pill pill-rose active" id="cancer-tab-profile-btn" onclick="setCancerTab('profile')">🎗️ <span id="cancer-profile-tab-label">Profil cancer</span></div>
+        <div class="pill" id="cancer-tab-log-btn" onclick="setCancerTab('log')">📋 <span id="cancer-log-tab-label">Journal quotidien</span></div>
+      </div>
+      <div id="cancer-profile-section">
+        <div class="card">
+          <div class="sec-title" style="color:#ffb6c1" id="cancer-type-title">TYPE DE CANCER</div>
+          <div id="cancer-type-pills"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="color:#ffb6c1" id="cancer-stage-title">STADE</div>
+          <div id="cancer-stage-pills"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="color:#ffb6c1" id="cancer-treat-title">TRAITEMENTS EN COURS</div>
+          <div id="cancer-treat-pills"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="color:#ffb6c1" id="cancer-dates-title">DATES IMPORTANTES</div>
+          <div style="margin-bottom:10px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="diag-label">Date du diagnostic</div><input class="input-field" type="date" id="cancer-diag"></div>
+          <div><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="appt-label">Prochain rendez-vous</div><input class="input-field" type="date" id="cancer-appt"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="color:#ffb6c1" id="cancer-team-title">ÉQUIPE MÉDICALE</div>
+          <div style="margin-bottom:10px"><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="doctor-label">Médecin / Oncologue</div><input class="input-field" id="cancer-doctor" placeholder="Dr. Nom..."></div>
+          <div><div class="sec-title" style="margin-bottom:4px;letter-spacing:0" id="hospital-label">Hôpital / Clinique</div><input class="input-field" id="cancer-hospital" placeholder="Hôpital..."></div>
+        </div>
+        <textarea class="input-field" id="cancer-notes" placeholder="Notes, questions pour le médecin..." style="margin-bottom:12px"></textarea>
+        <button class="btn btn-rose" id="cancer-save-btn" onclick="saveCancer()">Sauvegarder le profil</button>
+      </div>
+      <div id="cancer-log-section" style="display:none">
+        <div class="card" style="background:rgba(255,182,193,0.04);border:1px solid rgba(255,182,193,0.1)">
+          <div class="log-header" id="log-date-header">📋 Journal du jour</div>
+          <div style="margin-bottom:16px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="fatigue-label">Fatigue (0=aucune, 10=totale)</div><input type="range" min="0" max="10" value="5" id="c-fatigue" oninput="checkCancerAlerts()" style="accent-color:#ff4d6d;width:100%"><div class="range-labels"><span>0</span><span id="c-fatigue-val" style="color:#ff4d6d;font-weight:bold;font-size:13px">5</span><span>10</span></div></div>
+          <div style="margin-bottom:16px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="nausea-label">Nausées (0=aucune, 10=vomissements)</div><input type="range" min="0" max="10" value="0" id="c-nausea" oninput="checkCancerAlerts()" style="accent-color:#f59e0b;width:100%"><div class="range-labels"><span>0</span><span id="c-nausea-val" style="color:#f59e0b;font-weight:bold;font-size:13px">0</span><span>10</span></div></div>
+          <div style="margin-bottom:16px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="c-pain-label">Douleur (0=aucune, 10=insupportable)</div><input type="range" min="0" max="10" value="0" id="c-pain" oninput="checkCancerAlerts()" style="accent-color:#e05a7a;width:100%"><div class="range-labels"><span>0</span><span id="c-pain-val" style="color:#e05a7a;font-weight:bold;font-size:13px">0</span><span>10</span></div></div>
+          <div style="margin-bottom:16px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="c-mood-label">Humeur (0=très mal, 10=excellente)</div><input type="range" min="0" max="10" value="5" id="c-mood" style="accent-color:#06b6d4;width:100%"><div class="range-labels"><span>0</span><span id="c-mood-val" style="color:#06b6d4;font-weight:bold;font-size:13px">5</span><span>10</span></div></div>
+          <div><div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="c-appetite-label">Appétit (0=aucun, 10=excellent)</div><input type="range" min="0" max="10" value="5" id="c-appetite" style="accent-color:#6ee7b7;width:100%"><div class="range-labels"><span>0</span><span id="c-appetite-val" style="color:#6ee7b7;font-weight:bold;font-size:13px">5</span><span>10</span></div></div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="color:#ffb6c1" id="side-effects-title">EFFETS SECONDAIRES DU JOUR</div>
+          <div id="cancer-side-pills"></div>
+          <div class="tag-wrap" style="margin-top:8px"><input class="tag-input" id="cancer-side-in" placeholder="Autre effet secondaire..."><button class="tag-add" style="background:linear-gradient(135deg,#e05a7a,#c084fc)" onclick="addTag('cancer-side-in','cancer-sides','cancerSides')">+</button></div>
+          <div class="tags-list" id="cancer-sides"></div>
+        </div>
+        <div id="cancer-alert-box"></div>
+        <button class="btn btn-pink" id="cancer-log-save-btn" onclick="saveCancerLog()">Enregistrer le journal</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <button class="nav-btn active" onclick="goTab('home')" id="nav-home">
+    <div class="nav-icon">🌙</div><div class="nav-label" id="nav-home-label">Cycle</div><div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goTab('symptoms')" id="nav-symptoms">
+    <div class="nav-icon">📝</div><div class="nav-label" id="nav-sym-label">Symptômes</div><div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goTab('questionnaire')" id="nav-questionnaire">
+    <div class="nav-icon">🩺</div><div class="nav-label" id="nav-q-label">Bilan</div><div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goTab('health')" id="nav-health">
+    <div class="nav-icon">❤️</div><div class="nav-label" id="nav-health-label">Santé</div><div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goTab('partner')" id="nav-partner">
+    <div class="nav-icon">👫</div><div class="nav-label" id="nav-partner-label">Partenaire</div><div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goTab('cancer')" id="nav-cancer">
+    <div class="nav-icon">🎗️</div><div class="nav-label" id="nav-cancer-label">Cancer</div><div class="nav-dot"></div>
+  </button>
+</nav>
+
+<script>
+
+function setText(id,val){const e=document.getElementById(id);if(e)e.textContent=val;}
+function setHTML(id,val){const e=document.getElementById(id);if(e)e.innerHTML=val;}
+function setStyle(id,prop,val){const e=document.getElementById(id);if(e)e.style[prop]=val;}
+function setClass(id,val){const e=document.getElementById(id);if(e)e.className=val;}
+function setAttr(id,attr,val){const e=document.getElementById(id);if(e)e.setAttribute(attr,val);}
+
+
+// Safe element setter - prevents null errors
+function el(id){ return document.getElementById(id); }
+
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let lang = 'fr';
+let cycleLen = 28, periodLen = 5;
+let periods = [];
+let myDiseases=[], myMeds=[], myAllergs=[];
+let partDiseases=[], partMeds=[], partAllergs=[];
+let cancerSides=[];
+let cancerTreatSel=[], cancerTypeSel='', cancerStageSel='';
+let myBloodSel='', partBloodSel='', myContraSel='';
+let selectedSymptoms=[], flowSel=null, moodSel=2;
+let qAnswers={}, qStep=0, qMultiSel=[], qDone=false;
+let cancerEnabled=false, cancerTabActive='profile';
+
+// Range sync
+['c-fatigue','c-nausea','c-pain','c-mood','c-appetite'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('input',function(){
+    const valEl=document.getElementById(id+'-val');
+    if(valEl) valEl.textContent=this.value;
+    if(id==='c-fatigue'||id==='c-nausea'||id==='c-pain') checkCancerAlerts();
+  });
+});
+
+// ─── TRANSLATIONS ─────────────────────────────────────────────────────────────
+const T = {
+  fr:{
+    phases:{menstrual:'🩸 Phase menstruelle',follicular:'🌱 Phase folliculaire',ovulation:'⭐ Ovulation',luteal:'🌕 Phase lutéale'},
+    phaseDesc:{menstrual:'Ton corps se renouvelle. Prends soin de toi 💗',follicular:'Énergie montante. Idéal pour de nouveaux projets 🌱',ovulation:'Pic d\'énergie et confiance. Tu rayonnes ✨',luteal:'Phase introspective. Écoute tes besoins 🌕'},
+    fertile:'Période fertile',notFertile:'Fertilité faible',
+    periodIn:'Prochaines règles dans',periodNow:'Règles en cours',days:'jours',
+    logPeriod:'▶ Marquer le début des règles',periodLogged:'✓ Règles enregistrées',
+    bannerTitle:'Bilan médical disponible',bannerText:'Tu es en règles. Réponds au bilan quotidien pour surveiller ta santé.',bannerBtn:'Commencer le bilan',
+    predTitle:'PRÉDICTIONS 3 MOIS',inDays:'Dans',d:'j',
+    stat1:'Cycle moyen',stat2:'Cycles suivis',stat3:'Durée règles',
+    symTitle:'Symptômes du jour',symSub:'Sélectionne tout ce que tu ressens',
+    cats:{physical:'Physique',emotional:'Émotionnel',digestive:'Digestif',skin:'Peau'},
+    symptoms:{physical:['Crampes','Maux de tête','Fatigue','Seins sensibles','Dos douloureux','Jambes lourdes','Vertiges','Frissons'],emotional:['Sautes d\'humeur','Anxiété','Irritabilité','Mélancolie','Motivation','Stress','Pleurs','Bien-être'],digestive:['Ballonnements','Nausées','Constipation','Diarrhée','Appétit accru','Perte d\'appétit'],skin:['Acné','Peau sèche','Peau grasse','Sensibilité','Rétention d\'eau']},
+    flowLabel:'FLUX MENSTRUEL',flows:['Spotting','Léger','Modéré','Abondant','Très abondant'],
+    painLabel:'Douleur',energyLabel:'Énergie',moodLabel:'HUMEUR',tempLabel:'Température basale (°C)',
+    symSaveBtn:'Enregistrer le journal',symSaved:'✓ Sauvegardé !',
+    qTitle:'Bilan médical',qOf:'sur',qBack:'Précédent',qNext:'Suivant →',qConfirm:'Confirmer',
+    qLockedTitle:'Bilan médical des règles',qLockedText:'Ce bilan est disponible uniquement pendant tes règles. Il pose les mêmes questions qu\'un médecin.',
+    qCompleteTitle:'✓ Bilan complété !',qNoAlert:'✅ Aucune alerte médicale détectée.',qSummaryTitle:'RÉSUMÉ DU BILAN',qRestart:'↺ Recommencer le bilan',
+    healthTitle:'Mon Profil Santé',personalTitle:'INFORMATIONS PERSONNELLES',
+    nameLabel:'Prénom',ageLabel:'Âge',weightLabel:'Poids (kg)',heightLabel:'Taille (cm)',
+    bloodTitle:'GROUPE SANGUIN',diseaseTitle:'MALADIES / CONDITIONS',medsTitle:'MÉDICAMENTS EN COURS',allTitle:'ALLERGIES',
+    contraTitle:'CONTRACEPTION',contras:['Pilule','DIU (stérilet)','Implant','Préservatif','Anneau vaginal','Patch','Aucune','Autre'],
+    gynoTitle:'INFOS GYNÉCOLOGIQUES',gynoLabel:'Dernier rendez-vous gynéco',pregLabel:'Nombre de grossesses',
+    lifestyleTitle:'MODE DE VIE',smokeLabel:'Tabagisme',alcoholLabel:'Consommation d\'alcool',
+    profileSaveBtn:'Sauvegarder le profil',profileSaved:'✓ Profil sauvegardé',
+    partnerTitle:'Profil Partenaire',partnerInfo:'Les informations de santé de ton partenaire sont importantes pour la compatibilité sanguine, les maladies héréditaires et le suivi de fertilité.',
+    partPersonalTitle:'INFORMATIONS PERSONNELLES',partNameLabel:'Prénom',partAgeLabel:'Âge',
+    partBloodTitle:'GROUPE SANGUIN',compat:'Toi',partnerWord:'Partenaire',
+    partDiseaseTitle:'MALADIES / CONDITIONS',partMedsTitle:'MÉDICAMENTS',partAllergTitle:'ALLERGIES',
+    partLifestyleTitle:'MODE DE VIE',partSmokeLabel:'Tabagisme',partAlcoholLabel:'Alcool',
+    partSaveBtn:'Sauvegarder',partSaved:'✓ Sauvegardé',
+    cancerTitle:'Suivi Cancer',cancerSub:'Un espace dédié, confidentiel et bienveillant.',
+    cancerToggle:'Activer le suivi cancer',cancerEmptyText:'Active le suivi pour accéder à un espace dédié : type, stade, traitements, équipe médicale et journal quotidien des effets secondaires.',
+    cancerProfileTab:'Profil cancer',cancerLogTab:'Journal quotidien',
+    cancerTypeTitle:'TYPE DE CANCER',cancerTypes:['Sein','Col de l\'utérus','Ovaires','Utérus','Thyroïde','Leucémie','Lymphome','Côlon','Peau/Mélanome','Poumon','Autre'],
+    cancerStageTitle:'STADE',cancerStages:['Stade 0','Stade I','Stade II','Stade III','Stade IV','En attente','Rémission'],
+    cancerTreatTitle:'TRAITEMENTS EN COURS',cancerTreatments:['Chimiothérapie','Radiothérapie','Immunothérapie','Chirurgie','Hormonothérapie','Thérapie ciblée','Surveillance active','Terminé'],
+    cancerDatesTitle:'DATES IMPORTANTES',diagLabel:'Date du diagnostic',apptLabel:'Prochain rendez-vous',
+    cancerTeamTitle:'ÉQUIPE MÉDICALE',doctorLabel:'Médecin / Oncologue',hospitalLabel:'Hôpital / Clinique',
+    cancerSaveBtn:'Sauvegarder le profil',cancerSaved:'✓ Profil sauvegardé',
+    fatigueLabel:'Fatigue (0=aucune, 10=totale)',nauseaLabel:'Nausées (0=aucune, 10=vomissements)',
+    cPainLabel:'Douleur (0=aucune, 10=insupportable)',cMoodLabel:'Humeur (0=très mal, 10=excellente)',cAppLabel:'Appétit (0=aucun, 10=excellent)',
+    sideTitle:'EFFETS SECONDAIRES DU JOUR',sides:['Fatigue extrême','Nausées','Perte de cheveux','Douleurs','Infections','Anémie','Aphtes','Peau sèche','Fourmillements','Constipation','Diarrhée','Fièvre','Œdème'],
+    cancerAlertSevere:'⚠️ Symptômes sévères — contacter ton équipe médicale',
+    logSaveBtn:'Enregistrer le journal',logSaved:'✓ Journal sauvegardé !',
+    greeting:h=>h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir',
+    subAppName:'SANTÉ & CYCLE COMPLET',langBtn:'EN',
+    alerts:{pain:'⚠️ Douleurs très intenses — consulter un médecin',clots:'⚠️ Caillots anormaux — signaler à ton gynécologue',fever:'🌡 Fièvre pendant les règles — consulter rapidement',faint:'😵 Évanouissement — consulter d\'urgence',discharge:'💧 Pertes inhabituelles — mentionner au médecin'},
+  },
+  en:{
+    phases:{menstrual:'🩸 Menstrual phase',follicular:'🌱 Follicular phase',ovulation:'⭐ Ovulation',luteal:'🌕 Luteal phase'},
+    phaseDesc:{menstrual:'Your body renews itself. Take care 💗',follicular:'Rising energy. Great for new projects 🌱',ovulation:'Peak energy and confidence. You glow ✨',luteal:'Introspective phase. Listen to your needs 🌕'},
+    fertile:'Fertile window',notFertile:'Low fertility',
+    periodIn:'Next period in',periodNow:'Period ongoing',days:'days',
+    logPeriod:'▶ Log period start',periodLogged:'✓ Period logged',
+    bannerTitle:'Medical check-up available',bannerText:'You\'re on your period. Complete the daily check-up to monitor your health.',bannerBtn:'Start check-up',
+    predTitle:'3-MONTH PREDICTIONS',inDays:'In',d:'d',
+    stat1:'Avg cycle',stat2:'Tracked',stat3:'Period',
+    symTitle:'Today\'s symptoms',symSub:'Select everything you feel',
+    cats:{physical:'Physical',emotional:'Emotional',digestive:'Digestive',skin:'Skin'},
+    symptoms:{physical:['Cramps','Headache','Fatigue','Breast tenderness','Back pain','Heavy legs','Dizziness','Chills'],emotional:['Mood swings','Anxiety','Irritability','Sadness','Motivation','Stress','Crying','Well-being'],digestive:['Bloating','Nausea','Constipation','Diarrhea','Food cravings','Loss of appetite'],skin:['Acne','Dry skin','Oily skin','Sensitivity','Water retention']},
+    flowLabel:'MENSTRUAL FLOW',flows:['Spotting','Light','Moderate','Heavy','Very heavy'],
+    painLabel:'Pain',energyLabel:'Energy',moodLabel:'MOOD',tempLabel:'Basal temperature (°C)',
+    symSaveBtn:'Save journal',symSaved:'✓ Saved!',
+    qTitle:'Medical check-up',qOf:'of',qBack:'Previous',qNext:'Next →',qConfirm:'Confirm',
+    qLockedTitle:'Period medical check-up',qLockedText:'This check-up is available only during your period. It asks the same questions a doctor would.',
+    qCompleteTitle:'✓ Check-up complete!',qNoAlert:'✅ No medical alerts detected.',qSummaryTitle:'CHECK-UP SUMMARY',qRestart:'↺ Restart check-up',
+    healthTitle:'My Health Profile',personalTitle:'PERSONAL INFORMATION',
+    nameLabel:'First name',ageLabel:'Age',weightLabel:'Weight (kg)',heightLabel:'Height (cm)',
+    bloodTitle:'BLOOD GROUP',diseaseTitle:'DISEASES / CONDITIONS',medsTitle:'CURRENT MEDICATIONS',allTitle:'ALLERGIES',
+    contraTitle:'CONTRACEPTION',contras:['Pill','IUD','Implant','Condom','Vaginal ring','Patch','None','Other'],
+    gynoTitle:'GYNECOLOGICAL INFO',gynoLabel:'Last gynecology visit',pregLabel:'Number of pregnancies',
+    lifestyleTitle:'LIFESTYLE',smokeLabel:'Smoking',alcoholLabel:'Alcohol consumption',
+    profileSaveBtn:'Save profile',profileSaved:'✓ Profile saved',
+    partnerTitle:'Partner Profile',partnerInfo:'Your partner\'s health info is important for blood compatibility, hereditary conditions and fertility tracking.',
+    partPersonalTitle:'PERSONAL INFORMATION',partNameLabel:'First name',partAgeLabel:'Age',
+    partBloodTitle:'BLOOD GROUP',compat:'You',partnerWord:'Partner',
+    partDiseaseTitle:'DISEASES / CONDITIONS',partMedsTitle:'MEDICATIONS',partAllergTitle:'ALLERGIES',
+    partLifestyleTitle:'LIFESTYLE',partSmokeLabel:'Smoking',partAlcoholLabel:'Alcohol',
+    partSaveBtn:'Save',partSaved:'✓ Saved',
+    cancerTitle:'Cancer Tracker',cancerSub:'A dedicated, confidential and caring space.',
+    cancerToggle:'Enable cancer tracking',cancerEmptyText:'Enable tracking to access a dedicated space: type, stage, treatments, medical team and daily side effects journal.',
+    cancerProfileTab:'Cancer profile',cancerLogTab:'Daily log',
+    cancerTypeTitle:'CANCER TYPE',cancerTypes:['Breast','Cervical','Ovarian','Uterine','Thyroid','Leukemia','Lymphoma','Colon','Skin/Melanoma','Lung','Other'],
+    cancerStageTitle:'STAGE',cancerStages:['Stage 0','Stage I','Stage II','Stage III','Stage IV','Awaiting dx','Remission'],
+    cancerTreatTitle:'CURRENT TREATMENTS',cancerTreatments:['Chemotherapy','Radiotherapy','Immunotherapy','Surgery','Hormone therapy','Targeted therapy','Active surveillance','Completed'],
+    cancerDatesTitle:'IMPORTANT DATES',diagLabel:'Diagnosis date',apptLabel:'Next appointment',
+    cancerTeamTitle:'MEDICAL TEAM',doctorLabel:'Doctor / Oncologist',hospitalLabel:'Hospital / Clinic',
+    cancerSaveBtn:'Save profile',cancerSaved:'✓ Profile saved',
+    fatigueLabel:'Fatigue (0=none, 10=total)',nauseaLabel:'Nausea (0=none, 10=vomiting)',
+    cPainLabel:'Pain (0=none, 10=unbearable)',cMoodLabel:'Mood (0=very bad, 10=excellent)',cAppLabel:'Appetite (0=none, 10=excellent)',
+    sideTitle:'TODAY\'S SIDE EFFECTS',sides:['Extreme fatigue','Nausea','Hair loss','Pain','Infections','Anemia','Mouth sores','Dry skin','Tingling','Constipation','Diarrhea','Fever','Edema'],
+    cancerAlertSevere:'⚠️ Severe symptoms — contact your medical team',
+    logSaveBtn:'Save daily log',logSaved:'✓ Log saved!',
+    greeting:h=>h<12?'Good morning':h<18?'Good afternoon':'Good evening',
+    subAppName:'COMPLETE HEALTH & CYCLE',langBtn:'FR',
+    alerts:{pain:'⚠️ Very intense pain — consult a doctor',clots:'⚠️ Abnormal clots — report to gynecologist',fever:'🌡 Fever during period — seek urgent care',faint:'😵 Fainting — seek urgent care',discharge:'💧 Unusual discharge — mention to doctor'},
+  }
+};
+
+function t(key){ return T[lang][key]; }
+
+// ─── DATE HELPERS ─────────────────────────────────────────────────────────────
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function addDays(d,n){ const dt=new Date(d); dt.setDate(dt.getDate()+n); return dt.toISOString().split('T')[0]; }
+function diffDays(a,b){ return Math.floor((new Date(b)-new Date(a))/86400000); }
+function fmtDate(d){ return new Date(d).toLocaleDateString(lang==='fr'?'fr-FR':'en-US',{day:'numeric',month:'long'}); }
+
+// ─── CYCLE COMPUTED ───────────────────────────────────────────────────────────
+function getCycleDay(){
+  if(!periods.length) return null;
+  const raw=diffDays(periods[0],todayStr());
+  return raw>=0?(raw%cycleLen)+1:null;
+}
+function getPhase(d){
+  if(!d) return null;
+  if(d<=periodLen) return 'menstrual';
+  if(d<=13) return 'follicular';
+  if(d<=16) return 'ovulation';
+  return 'luteal';
+}
+const PHASE_COLORS={
+  menstrual:{bg:'#ff4d6d',glow:'rgba(255,77,109,0.28)',text:'#ff8fa3'},
+  follicular:{bg:'#7b61ff',glow:'rgba(123,97,255,0.28)',text:'#a78bfa'},
+  ovulation:{bg:'#f59e0b',glow:'rgba(245,158,11,0.32)',text:'#fbbf24'},
+  luteal:{bg:'#06b6d4',glow:'rgba(6,182,212,0.28)',text:'#67e8f9'},
+};
+
+// ─── QUESTIONNAIRE DATA ───────────────────────────────────────────────────────
+function getQuestions(){
+  const fr=lang==='fr';
+  return [
+    {id:'general',type:'scale',q:fr?'Bien-être général aujourd\'hui (0–10)':'General well-being today (0–10)',color:'#06b6d4'},
+    {id:'pain_level',type:'scale',q:fr?'Intensité des douleurs menstruelles (0–10)':'Menstrual pain intensity (0–10)',color:'#ff4d6d'},
+    {id:'pain_location',type:'multi',q:fr?'Où ressens-tu la douleur ?':'Where do you feel the pain?',options:fr?['Bas ventre','Bas du dos','Cuisses','Tête','Poitrine','Partout','Nulle part']:['Lower abdomen','Lower back','Thighs','Head','Chest','Everywhere','Nowhere']},
+    {id:'flow',type:'single',q:fr?'Flux menstruel aujourd\'hui ?':'Menstrual flow today?',options:fr?['Spotting','Léger','Modéré','Abondant','Très abondant']:['Spotting','Light','Moderate','Heavy','Very heavy']},
+    {id:'clots',type:'single',q:fr?'Caillots sanguins ?':'Blood clots?',options:fr?['Non','Oui, petits','Oui, > 2 cm','Oui, très fréquents']:['No','Yes, small','Yes, > 2 cm','Yes, very frequent']},
+    {id:'color',type:'single',q:fr?'Couleur du flux ?':'Flow color?',options:fr?['Rouge vif','Rouge foncé','Bordeaux/brun','Rose pâle','Noirâtre']:['Bright red','Dark red','Burgundy/brown','Pale pink','Blackish']},
+    {id:'nausea',type:'single',q:fr?'Nausées ou vomissements ?':'Nausea or vomiting?',options:fr?['Non','Légères nausées','Modérées','Vomissements']:['No','Mild nausea','Moderate','Vomiting']},
+    {id:'faint',type:'single',q:fr?'Vertiges ou malaises ?':'Dizziness or faintness?',options:fr?['Non','Vertiges légers','Malaises fréquents','Évanouissement']:['No','Mild dizziness','Frequent faintness','Fainting']},
+    {id:'fever',type:'single',q:fr?'Fièvre ou frissons ?':'Fever or chills?',options:fr?['Non','< 38°C','≥ 38°C','Frissons intenses']:['No','< 38°C','≥ 38°C','Intense chills']},
+    {id:'discharge',type:'single',q:fr?'Pertes inhabituelles ?':'Unusual discharge?',options:fr?['Non, normal','Légèrement inhabituel','Odeur forte','Couleur anormale','Les deux']:['No, normal','Slightly unusual','Strong odor','Abnormal color','Both']},
+    {id:'digestion',type:'multi',q:fr?'Troubles digestifs ?':'Digestive issues?',options:fr?['Aucun','Diarrhée','Constipation','Ballonnements','Crampes']:['None','Diarrhea','Constipation','Bloating','Cramps']},
+    {id:'mood_today',type:'multi',q:fr?'Humeur aujourd\'hui ?':'Mood today?',options:fr?['Stable','Irritable','Triste','Anxieuse','En larmes','Agressive','Bien']:['Stable','Irritable','Sad','Anxious','Crying','Aggressive','Good']},
+    {id:'sleep',type:'single',q:fr?'Qualité du sommeil ?':'Sleep quality?',options:fr?['Très bien','Bien','Difficile','Très mal','Insomnies']:['Very good','Good','Poor','Very poor','Insomnia']},
+    {id:'appetite',type:'single',q:fr?'Appétit ?':'Appetite?',options:fr?['Normal','Envies sucrées','Envies salées','Perte d\'appétit','Excessif']:['Normal','Sweet cravings','Salt cravings','Loss of appetite','Excessive']},
+    {id:'activity',type:'single',q:fr?'As-tu pu avoir tes activités normales ?':'Normal activities possible?',options:fr?['Oui, complètement','Partiellement','Non, douleurs fortes','Restée au lit']:['Yes, fully','Partially','No, too painful','Stayed in bed']},
+    {id:'medication',type:'single',q:fr?'Médicament pris pour la douleur ?':'Pain medication?',options:fr?['Non','Ibuprofène','Paracétamol','Antispasmodique','Autre']:['No','Ibuprofen','Paracetamol','Antispasmodic','Other']},
+    {id:'unusual',type:'single',q:fr?'Quelque chose d\'inhabituel ?':'Anything unusual?',options:fr?['Non, tout normal','Règles en avance','Règles en retard','Douleurs plus fortes','Flux plus abondant','Flux plus léger']:['No, all normal','Early period','Late period','Stronger pain','Heavier flow','Lighter flow']},
+  ];
+}
+
+function getAlerts(){
+  const a=[];
+  const fr=lang==='fr';
+  if((qAnswers.pain_level||0)>=8) a.push({level:'red',msg:t('alerts').pain});
+  if(qAnswers.clots===(fr?'Oui, > 2 cm':'Yes, > 2 cm')||qAnswers.clots===(fr?'Oui, très fréquents':'Yes, very frequent')) a.push({level:'orange',msg:t('alerts').clots});
+  if(qAnswers.fever===(fr?'≥ 38°C':'≥ 38°C')||qAnswers.fever===(fr?'Frissons intenses':'Intense chills')) a.push({level:'red',msg:t('alerts').fever});
+  if(qAnswers.faint===(fr?'Évanouissement':'Fainting')) a.push({level:'red',msg:t('alerts').faint});
+  if(qAnswers.discharge&&qAnswers.discharge!==(fr?'Non, normal':'No, normal')) a.push({level:'orange',msg:t('alerts').discharge});
+  return a;
+}
+
+// ─── TAG SYSTEM ───────────────────────────────────────────────────────────────
+function addTag(inputId,listId,arrName){
+  const input=document.getElementById(inputId);
+  const val=input.value.trim(); if(!val) return;
+  if(arrName==='myDiseases') myDiseases.push(val);
+  else if(arrName==='myMeds') myMeds.push(val);
+  else if(arrName==='myAllergs') myAllergs.push(val);
+  else if(arrName==='partDiseases') partDiseases.push(val);
+  else if(arrName==='partMeds') partMeds.push(val);
+  else if(arrName==='partAllergs') partAllergs.push(val);
+  else if(arrName==='cancerSides') cancerSides.push(val);
+  input.value='';
+  renderTags(listId,arrName);
+}
+function removeTag(arrName,val){
+  if(arrName==='myDiseases') myDiseases=myDiseases.filter(x=>x!==val);
+  else if(arrName==='myMeds') myMeds=myMeds.filter(x=>x!==val);
+  else if(arrName==='myAllergs') myAllergs=myAllergs.filter(x=>x!==val);
+  else if(arrName==='partDiseases') partDiseases=partDiseases.filter(x=>x!==val);
+  else if(arrName==='partMeds') partMeds=partMeds.filter(x=>x!==val);
+  else if(arrName==='partAllergs') partAllergs=partAllergs.filter(x=>x!==val);
+  else if(arrName==='cancerSides') cancerSides=cancerSides.filter(x=>x!==val);
+  const listId=arrName==='myDiseases'?'my-diseases':arrName==='myMeds'?'my-meds':arrName==='myAllergs'?'my-allergs':arrName==='partDiseases'?'part-diseases':arrName==='partMeds'?'part-meds':arrName==='partAllergs'?'part-allergs':'cancer-sides';
+  renderTags(listId,arrName);
+}
+function renderTags(listId,arrName){
+  const arr=arrName==='myDiseases'?myDiseases:arrName==='myMeds'?myMeds:arrName==='myAllergs'?myAllergs:arrName==='partDiseases'?partDiseases:arrName==='partMeds'?partMeds:arrName==='partAllergs'?partAllergs:cancerSides;
+  const el=document.getElementById(listId); if(!el) return;
+  el.innerHTML=arr.map(v=>`<div class="tag-item">${v}<span class="tag-remove" onclick="removeTag('${arrName}','${v}')">×</span></div>`).join('');
+}
+
+// ─── TOGGLE ───────────────────────────────────────────────────────────────────
+function toggleIt(id){
+  const el=document.getElementById(id); el.classList.toggle('on');
+}
+function toggleCancer(){
+  const el=document.getElementById('cancer-toggle'); el.classList.toggle('on');
+  cancerEnabled=el.classList.contains('on');
+  setStyle('cancer-empty','display',cancerEnabled?'none':'block');
+  setStyle('cancer-content','display',cancerEnabled?'block':'none');
+}
+function setCancerTab(tab){
+  cancerTabActive=tab;
+  setStyle('cancer-profile-section','display',tab==='profile'?'block':'none');
+  setStyle('cancer-log-section','display',tab==='log'?'block':'none');
+  setClass('cancer-tab-profile-btn', 'pill pill-rose'+(tab==='profile'?' active':''));
+  setClass('cancer-tab-log-btn', 'pill pill-rose'+(tab==='log'?' active':''));
+}
+
+// ─── BMI ──────────────────────────────────────────────────────────────────────
+function calcBMI(){
+  const w=parseFloat(document.getElementById('my-weight').value);
+  const h=parseFloat(document.getElementById('my-height').value);
+  const box=document.getElementById('bmi-box');
+  if(!w||!h){box.style.display='none';return;}
+  const bmi=(w/Math.pow(h/100,2)).toFixed(1);
+  const fr=lang==='fr';
+  const status=bmi<18.5?(fr?'Insuffisance pondérale':'Underweight'):bmi<25?(fr?'Poids normal ✓':'Normal weight ✓'):bmi<30?(fr?'Surpoids':'Overweight'):(fr?'Obésité':'Obesity');
+  setText('bmi-val', bmi);
+  setText('bmi-status', 'IMC — '+status);
+  box.style.display='block';
+}
+
+// ─── PERIOD LOG ───────────────────────────────────────────────────────────────
+function logPeriod(){
+  const td=todayStr();
+  if(periods[0]===td) return;
+  periods.unshift(td);
+  qAnswers={}; qStep=0; qDone=false; qMultiSel=[];
+  updateHome(); updateQuestionnaire();
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function goTab(name){
+  document.querySelectorAll('.tab-section').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if(name==='questionnaire') updateQuestionnaire();
+}
+
+// ─── SYMPTOMS ─────────────────────────────────────────────────────────────────
+let currentSymCat='physical';
+function renderSymCats(){
+  const cats=t('cats');
+  const el=document.getElementById('sym-cats'); if(!el) return;
+  el.innerHTML=Object.keys(cats).map(k=>`<div class="pill pill-purple${currentSymCat===k?' active':''}" onclick="setSymCat('${k}')">${cats[k]}</div>`).join('');
+  renderSymPills();
+}
+function setSymCat(cat){ currentSymCat=cat; renderSymCats(); }
+function renderSymPills(){
+  const syms=t('symptoms')[currentSymCat];
+  const el=document.getElementById('sym-pills'); if(!el) return;
+  el.innerHTML=syms.map(s=>`<div class="pill pill-pink${selectedSymptoms.includes(s)?' active':''}" onclick="toggleSym('${s}')">${s}</div>`).join('');
+}
+function toggleSym(s){
+  if(selectedSymptoms.includes(s)) selectedSymptoms=selectedSymptoms.filter(x=>x!==s);
+  else selectedSymptoms.push(s);
+  renderSymPills();
+}
+function renderFlowPills(){
+  const flows=t('flows');
+  const el=document.getElementById('flow-pills'); if(!el) return;
+  el.innerHTML=flows.map((f,i)=>`<div class="pill pill-pink${flowSel===i?' active':''}" onclick="setFlow(${i})">${f}</div>`).join('');
+}
+function setFlow(i){ flowSel=i; renderFlowPills(); }
+function renderMoodEmojis(){
+  const el=document.getElementById('mood-emojis'); if(!el) return;
+  el.innerHTML=['😭','😢','😐','🙂','😄'].map((m,i)=>`<span class="mood-emoji${moodSel===i?' active':''}" onclick="setMood(${i})">${m}</span>`).join('');
+}
+function setMood(i){ moodSel=i; renderMoodEmojis(); }
+function saveSymptoms(){
+  const btn=document.getElementById('sym-save-btn');
+  btn.textContent=t('symSaved'); btn.className='btn btn-green';
+  setTimeout(()=>{ btn.textContent=t('symSaveBtn'); btn.className='btn btn-purple'; selectedSymptoms=[]; flowSel=null; document.getElementById('sym-notes').value=''; renderSymPills(); renderFlowPills(); },2500);
+}
+
+// ─── BLOOD PILLS ─────────────────────────────────────────────────────────────
+function renderBloodPills(containerId,selectedVal,onClickFn){
+  const el=document.getElementById(containerId); if(!el) return;
+  el.innerHTML=['A+','A-','B+','B-','AB+','AB-','O+','O-','?'].map(g=>`<div class="pill pill-pink${selectedVal===g?' active':''}" onclick="${onClickFn}('${g}')">${g}</div>`).join('');
+}
+function setMyBlood(g){ myBloodSel=g; renderBloodPills('my-blood-pills',g,'setMyBlood'); updateCompat(); }
+function setPartBlood(g){ partBloodSel=g; renderBloodPills('part-blood-pills',g,'setPartBlood'); updateCompat(); }
+function updateCompat(){
+  const box=document.getElementById('compat-box'); if(!box) return;
+  if(myBloodSel&&partBloodSel&&myBloodSel!=='?'&&partBloodSel!=='?'){
+    box.style.display='block';
+    box.innerHTML=`💉 ${t('compat')} : ${myBloodSel} · ${t('partnerWord')} : ${partBloodSel}`;
+  } else { box.style.display='none'; }
+}
+function setMyContra(c){ myContraSel=c; renderContraPills(); }
+function renderContraPills(){
+  const el=document.getElementById('contra-pills'); if(!el) return;
+  el.innerHTML=t('contras').map(c=>`<div class="pill pill-cyan${myContraSel===c?' active':''}" onclick="setMyContra('${c.replace(/'/g,'\\\'')}')">${c}</div>`).join('');
+}
+
+// ─── CANCER PILLS ─────────────────────────────────────────────────────────────
+function renderCancerTypePills(){
+  const el=document.getElementById('cancer-type-pills'); if(!el) return;
+  el.innerHTML=t('cancerTypes').map(c=>`<div class="pill pill-pink${cancerTypeSel===c?' active':''}" onclick="setCancerType('${c.replace(/'/g,'\\\'')}')">${c}</div>`).join('');
+}
+function setCancerType(c){ cancerTypeSel=c; renderCancerTypePills(); }
+function renderCancerStagePills(){
+  const el=document.getElementById('cancer-stage-pills'); if(!el) return;
+  el.innerHTML=t('cancerStages').map(s=>`<div class="pill pill-purple${cancerStageSel===s?' active':''}" onclick="setCancerStage('${s.replace(/'/g,'\\\'')}')">${s}</div>`).join('');
+}
+function setCancerStage(s){ cancerStageSel=s; renderCancerStagePills(); }
+function renderCancerTreatPills(){
+  const el=document.getElementById('cancer-treat-pills'); if(!el) return;
+  el.innerHTML=t('cancerTreatments').map(tr=>`<div class="pill pill-cyan${cancerTreatSel.includes(tr)?' active':''}" onclick="toggleTreat('${tr.replace(/'/g,'\\\'')}')">${tr}</div>`).join('');
+}
+function toggleTreat(tr){ cancerTreatSel=cancerTreatSel.includes(tr)?cancerTreatSel.filter(x=>x!==tr):[...cancerTreatSel,tr]; renderCancerTreatPills(); }
+function renderCancerSidePills(){
+  const el=document.getElementById('cancer-side-pills'); if(!el) return;
+  el.innerHTML=t('sides').map(s=>`<div class="pill pill-rose${cancerSides.includes(s)?' active':''}" onclick="toggleSide('${s.replace(/'/g,'\\\'')}')">${s}</div>`).join('');
+}
+function toggleSide(s){ cancerSides=cancerSides.includes(s)?cancerSides.filter(x=>x!==s):[...cancerSides,s]; renderCancerSidePills(); }
+function checkCancerAlerts(){
+  const f=parseInt(document.getElementById('c-fatigue').value);
+  const n=parseInt(document.getElementById('c-nausea').value);
+  const p=parseInt(document.getElementById('c-pain').value);
+  const box=document.getElementById('cancer-alert-box'); if(!box) return;
+  if(f>=8||n>=7||p>=7){ box.innerHTML=`<div class="alert alert-red">${t('cancerAlertSevere')}</div>`; }
+  else { box.innerHTML=''; }
+}
+function saveCancer(){
+  const btn=document.getElementById('cancer-save-btn');
+  btn.textContent=t('cancerSaved'); btn.className='btn btn-green';
+  setTimeout(()=>{ btn.textContent=t('cancerSaveBtn'); btn.className='btn btn-rose'; },2000);
+}
+function saveCancerLog(){
+  const btn=document.getElementById('cancer-log-save-btn');
+  btn.textContent=t('logSaved'); btn.className='btn btn-green';
+  setTimeout(()=>{ btn.textContent=t('logSaveBtn'); btn.className='btn btn-pink'; },2500);
+}
+function saveProfile(){
+  const btn=document.getElementById('profile-save-btn');
+  btn.textContent=t('profileSaved'); btn.className='btn btn-green';
+  setTimeout(()=>{ btn.textContent=t('profileSaveBtn'); btn.className='btn btn-pink'; },2000);
+}
+function savePartner(){
+  const btn=document.getElementById('partner-save-btn');
+  btn.textContent=t('partSaved'); btn.className='btn btn-green';
+  setTimeout(()=>{ btn.textContent=t('partSaveBtn'); btn.className='btn btn-purple'; },2000);
+}
+
+// ─── QUESTIONNAIRE ─────────────────────────────────────────────────────────────
+let qScaleVal=5;
+function updateQuestionnaire(){
+  const cycleDay=getCycleDay();
+  const inPeriod=cycleDay!==null&&cycleDay<=periodLen;
+  const locked=document.getElementById('q-locked');
+  const active=document.getElementById('q-active');
+  const done=document.getElementById('q-done');
+  if(!inPeriod){
+    locked.style.display='block'; active.style.display='none'; done.style.display='none'; return;
+  }
+  locked.style.display='none';
+  if(qDone){ active.style.display='none'; done.style.display='block'; renderQDone(); return; }
+  active.style.display='block'; done.style.display='none';
+  renderQStep();
+}
+function renderQStep(){
+  const qs=getQuestions();
+  const q=qs[qStep];
+  const prog=(qStep/qs.length)*100;
+  document.getElementById('q-progress-bar').style.width=prog+'%';
+  setText('q-progress-text', (lang==='fr'?'Question ':'Question ')+( qStep+1)+' '+(lang==='fr'?'sur':'of')+' '+qs.length);
+  setText('q-question', q.q);
+  setStyle('q-back-btn','display',qStep>0?'block':'none');
+  const optsEl=document.getElementById('q-options'); if(optsEl) optsEl.innerHTML='';
+  if(q.type==='scale'){
+    qScaleVal=qAnswers[q.id]||5;
+    opts.innerHTML=`<input type="range" min="0" max="10" value="${qScaleVal}" id="q-scale" oninput="qScaleVal=parseInt(this.value)" style="accent-color:${q.color||'#ff4d6d'};width:100%"><div class="range-labels"><span>0</span><span id="q-scale-display" style="color:${q.color||'#ff4d6d'};font-weight:bold;font-size:15px">${qScaleVal}</span><span>10</span></div><button class="btn btn-pink" style="margin-top:16px" onclick="qAnswerScale()">${t('qNext')}</button>`;
+    document.getElementById('q-scale').addEventListener('input',function(){ setText('q-scale-display', this.value; qScaleVal=parseInt(this.value); }));
+  } else if(q.type==='single'){
+    opts.innerHTML=q.options.map(o=>`<button class="q-option" onclick="qAnswerSingle('${o.replace(/'/g,'\\\'')}')">${o}</button>`).join('');
+  } else if(q.type==='multi'){
+    opts.innerHTML=q.options.map(o=>`<div class="pill pill-pink${qMultiSel.includes(o)?' active':''}" onclick="qToggleMulti('${o.replace(/'/g,'\\\'')}')" style="margin:3px">${o}</div>`).join('')+`<br><button class="btn btn-pink" style="margin-top:12px" onclick="qAnswerMulti()">${t('qConfirm')} (${qMultiSel.length}) →</button>`;
+  }
+}
+function qAnswerScale(){ qAnswers[getQuestions()[qStep].id]=qScaleVal; qNext(); }
+function qAnswerSingle(val){ qAnswers[getQuestions()[qStep].id]=val; qNext(); }
+function qToggleMulti(val){ qMultiSel=qMultiSel.includes(val)?qMultiSel.filter(x=>x!==val):[...qMultiSel,val]; renderQStep(); }
+function qAnswerMulti(){ qAnswers[getQuestions()[qStep].id]=[...qMultiSel]; qNext(); }
+function qNext(){ if(qStep<getQuestions().length-1){ qStep++; qMultiSel=[]; renderQStep(); } else { qDone=true; updateQuestionnaire(); } }
+function qBack(){ if(qStep>0){ qStep--; qMultiSel=[]; renderQStep(); } }
+function qRestart(){ qStep=0; qAnswers={}; qDone=false; qMultiSel=[]; updateQuestionnaire(); }
+function renderQDone(){
+  const alerts=getAlerts();
+  const alertsEl=document.getElementById('q-alerts');
+  alertsEl.innerHTML=alerts.map(a=>`<div class="alert alert-${a.level}">${a.msg}</div>`).join('');
+  const complete=document.getElementById('q-complete-card');
+  complete.innerHTML=`<div style="font-size:14px;font-weight:bold;color:#6ee7b7;margin-bottom:8px">${t('qCompleteTitle')}</div>${!alerts.length?`<div style="font-size:12px;color:var(--muted)">${t('qNoAlert')}</div>`:''}`;
+  const summary=document.getElementById('q-summary');
+  const qs=getQuestions();
+  summary.innerHTML=qs.map(q=>qAnswers[q.id]!==undefined?`<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">${q.q}</div><div style="font-size:13px;color:rgba(255,255,255,0.8)">${Array.isArray(qAnswers[q.id])?qAnswers[q.id].join(', '):qAnswers[q.id]}</div></div>`:'').join('');
+}
+
+// ─── HOME UPDATE ──────────────────────────────────────────────────────────────
+function updateHome(){
+  const cycleDay=getCycleDay();
+  const phase=getPhase(cycleDay);
+  const pc=phase?PHASE_COLORS[phase]:PHASE_COLORS.follicular;
+
+  // Ambient & colors
+  setStyle('ambient','background',`radial-gradient(circle,${pc.glow} 0%,transparent 70%)`);
+  document.documentElement.style.setProperty('--phase-bg',pc.bg);
+  document.documentElement.style.setProperty('--phase-glow',pc.glow);
+  document.documentElement.style.setProperty('--phase-text',pc.text);
+
+  // Ring
+  const circ=2*Math.PI*62;
+  const pct=cycleDay?cycleDay/cycleLen:0;
+  setAttr('ring-progress','stroke',pc.bg);
+  setAttr('ring-progress','stroke-dashoffset',circ*(1-pct));
+  setText('ring-day', cycleDay||'?');
+  setText('ring-total', '/ '+cycleLen);
+
+  // Phase
+  setText('phase-name', phase?T[lang].phases[phase]:'—');
+  setStyle('phase-name','color',pc.text);
+  setText('phase-desc', phase?T[lang].phaseDesc[phase]:'');
+  setText('phase-label-sm', phase?T[lang].phases[phase]:'');
+  setStyle('phase-label-sm','color',pc.text);
+
+  // Days until
+  const daysUntil=cycleDay?cycleLen-cycleDay+1:null;
+  setText('next-label', daysUntil>0?t('periodIn'):t('periodNow'));
+  setText('days-until', daysUntil>0?daysUntil+'':' ');
+  if(daysUntil>0) setHTML('days-until', daysUntil+'<span style="font-size:11px;color:var(--muted);margin-left:4px">'+t('days')+'</span>');
+
+  // Fertile
+  const isFertile=cycleDay>=11&&cycleDay<=17;
+  const fb=document.getElementById('fertile-badge');
+  fb.style.display=isFertile?'inline-block':'none';
+  setText('fertile-text', t('fertile'));
+
+  // Log button
+  const logBtn=document.getElementById('log-btn');
+  const isToday=periods[0]===todayStr();
+  logBtn.className=isToday?'btn btn-green':'btn btn-pink';
+  setText('log-btn-text', isToday?t('periodLogged'):t('logPeriod'));
+
+  // Period banner
+  const inPeriod=cycleDay!==null&&cycleDay<=periodLen;
+  setStyle('period-banner','display',inPeriod?'block':'none');
+
+  // Greeting
+  const h=new Date().getHours();
+  setText('greeting', t('greeting')(h)+',');
+
+  // Badge
+  const badge=document.getElementById('cycle-badge');
+  if(cycleDay){ badge.style.display='block'; badge.textContent='J'+cycleDay; badge.style.background=pc.bg+'22'; badge.style.borderColor=pc.bg+'44'; badge.style.color=pc.text; }
+  else badge.style.display='none';
+
+  // Card glow
+  setStyle('main-card','boxShadow',`0 0 24px ${pc.glow}`);
+  setStyle('main-card','borderColor',pc.bg+'44');
+
+  // Predictions
+  const predEl=document.getElementById('predictions');
+  if(periods.length&&cycleDay){
+    const preds=[1,2,3].map(i=>addDays(periods[0],cycleLen*i));
+    const colors=['#ff4d6d','#e05a7a','#c084fc'];
+    predEl.innerHTML=preds.map((p,i)=>`<div class="pred-row"><div style="display:flex;align-items:center;gap:8px"><div style="width:7px;height:7px;border-radius:50%;background:${colors[i]}"></div><span style="font-size:14px;color:rgba(255,255,255,0.8)">${fmtDate(p)}</span></div><span style="font-size:11px;color:var(--muted)">${t('inDays')} ${diffDays(todayStr(),p)}${t('d')}</span></div>`).join('');
+  } else { predEl.innerHTML=`<div style="color:var(--muted);font-size:13px;padding:8px 0">${lang==='fr'?'Enregistre tes règles pour voir les prédictions':'Log your period to see predictions'}</div>`; }
+
+  // Stats
+  setHTML('stat1-val', cycleLen+'<span style="font-size:10px;color:var(--muted)">j</span>');
+  setText('stat2-val', periods.length);
+  setHTML('stat3-val', periodLen+'<span style="font-size:10px;color:var(--muted)">j</span>');
+}
+
+// ─── LANG ─────────────────────────────────────────────────────────────────────
+function toggleLang(){
+  lang=lang==='fr'?'en':'fr';
+  setText('lang-btn', t('langBtn'));
+  setText('appsub', t('subAppName'));
+  applyTranslations();
+  updateHome(); updateQuestionnaire();
+  renderSymCats(); renderFlowPills(); renderMoodEmojis();
+  renderBloodPills('my-blood-pills',myBloodSel,'setMyBlood');
+  renderBloodPills('part-blood-pills',partBloodSel,'setPartBlood');
+  renderContraPills(); renderCancerTypePills(); renderCancerStagePills();
+  renderCancerTreatPills(); renderCancerSidePills();
+}
+function applyTranslations(){
+  const fr=lang==='fr';
+  setText('nav-home-label', fr?'Cycle':'Cycle');
+  setText('nav-sym-label', fr?'Symptômes':'Symptoms');
+  setText('nav-q-label', fr?'Bilan':'Check-up');
+  setText('nav-health-label', fr?'Santé':'Health');
+  setText('nav-partner-label', fr?'Partenaire':'Partner');
+  setText('nav-cancer-label', fr?'Cancer':'Cancer');
+  setText('banner-title', t('bannerTitle'));
+  setText('banner-text', t('bannerText'));
+  setText('banner-btn', t('bannerBtn'));
+  setText('pred-title', t('predTitle'));
+  setText('stat1-label', t('stat1'));
+  setText('stat2-label', t('stat2'));
+  setText('stat3-label', t('stat3'));
+  setText('sym-title', t('symTitle'));
+  setText('sym-sub', t('symSub'));
+  setText('flow-label', t('flowLabel'));
+  setText('pain-label', t('painLabel'));
+  setText('energy-label', t('energyLabel'));
+  setText('mood-label', t('moodLabel'));
+  setText('temp-label', t('tempLabel'));
+  setText('sym-save-btn', t('symSaveBtn'));
+  setText('q-main-title', t('qTitle'));
+  setText('q-back-text', t('qBack'));
+  setText('q-locked-title', t('qLockedTitle'));
+  setText('q-locked-text', t('qLockedText'));
+  setText('q-restart-btn', t('qRestart'));
+  setText('q-summary-title', t('qSummaryTitle'));
+  setText('health-title', t('healthTitle'));
+  setText('personal-title', t('personalTitle'));
+  setText('name-label', t('nameLabel'));
+  setText('age-label', t('ageLabel'));
+  setText('weight-label', t('weightLabel'));
+  setText('height-label', t('heightLabel'));
+  setText('blood-title', t('bloodTitle'));
+  setText('disease-title', t('diseaseTitle'));
+  setText('meds-title', t('medsTitle'));
+  setText('allerg-title', t('allTitle'));
+  setText('contra-title', t('contraTitle'));
+  setText('gyno-title', t('gynoTitle'));
+  setText('gyno-label', t('gynoLabel'));
+  setText('preg-label', t('pregLabel'));
+  setText('lifestyle-title', t('lifestyleTitle'));
+  setText('smoke-label', t('smokeLabel'));
+  setText('alcohol-label', t('alcoholLabel'));
+  setText('profile-save-btn', t('profileSaveBtn'));
+  setText('partner-title', t('partnerTitle'));
+  setText('partner-info-text', t('partnerInfo'));
+  setText('part-blood-title', t('partBloodTitle'));
+  setText('part-disease-title', t('partDiseaseTitle'));
+  setText('part-meds-title', t('partMedsTitle'));
+  setText('part-allerg-title', t('partAllergTitle'));
+  setText('part-lifestyle-title', t('partLifestyleTitle'));
+  setText('part-smoke-label', t('partSmokeLabel'));
+  setText('part-alcohol-label', t('partAlcoholLabel'));
+  setText('partner-save-btn', t('partSaveBtn'));
+  setText('cancer-title', t('cancerTitle'));
+  setText('cancer-sub', t('cancerSub'));
+  setText('cancer-toggle-label', t('cancerToggle'));
+  setText('cancer-empty-text', t('cancerEmptyText'));
+  setText('cancer-profile-tab-label', t('cancerProfileTab'));
+  setText('cancer-log-tab-label', t('cancerLogTab'));
+  setText('cancer-type-title', t('cancerTypeTitle'));
+  setText('cancer-stage-title', t('cancerStageTitle'));
+  setText('cancer-treat-title', t('cancerTreatTitle'));
+  setText('cancer-dates-title', t('cancerDatesTitle'));
+  setText('diag-label', t('diagLabel'));
+  setText('appt-label', t('apptLabel'));
+  setText('cancer-team-title', t('cancerTeamTitle'));
+  setText('doctor-label', t('doctorLabel'));
+  setText('hospital-label', t('hospitalLabel'));
+  setText('cancer-save-btn', t('cancerSaveBtn'));
+  setText('fatigue-label', t('fatigueLabel'));
+  setText('nausea-label', t('nauseaLabel'));
+  setText('c-pain-label', t('cPainLabel'));
+  setText('c-mood-label', t('cMoodLabel'));
+  setText('c-appetite-label', t('cAppLabel'));
+  setText('side-effects-title', t('sideTitle'));
+  setText('cancer-log-save-btn', t('logSaveBtn'));
+  setText('log-date-header', '📋 '+(fr?'Journal du ':'Log — ')+new Date().toLocaleDateString(fr?'fr-FR':'en-US',{weekday:'long',day:'numeric',month:'long'}));
+  updateCompat();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function init(){
+  // Demo: period started 3 days ago
+  const demo=new Date(); demo.setDate(demo.getDate()-3);
+  periods=[demo.toISOString().split('T')[0]];
+  renderSymCats(); renderFlowPills(); renderMoodEmojis();
+  renderBloodPills('my-blood-pills',myBloodSel,'setMyBlood');
+  renderBloodPills('part-blood-pills',partBloodSel,'setPartBlood');
+  renderContraPills(); renderCancerTypePills(); renderCancerStagePills();
+  renderCancerTreatPills(); renderCancerSidePills();
+  updateHome(); updateQuestionnaire(); applyTranslations();
+}
+init();
+</script>
+</body>
+</html>
